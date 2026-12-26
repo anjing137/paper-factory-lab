@@ -1,0 +1,37 @@
+# Copy this file to `pflab.toml` (git-ignored) and set the corresponding API key env vars.
+# Any OpenAI-compatible endpoint (cloud or local Ollama/vLLM) works out of the box.
+
+[backends.deepseek]
+family = "deepseek"
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"
+api_key_env = "DEEPSEEK_API_KEY"
+send_reasoning_effort = false
+timeout = 300
+
+[backends.kimi]
+family = "kimi"
+base_url = "https://api.moonshot.cn/v1"
+model = "moonshot-v1-32k"
+api_key_env = "KIMI_API_KEY"
+send_reasoning_effort = false
+timeout = 300
+
+[backends.openai]
+family = "openai"
+base_url = "https://api.openai.com/v1"
+model = "gpt-4.1-mini"
+api_key_env = "OPENAI_API_KEY"
+send_reasoning_effort = true
+timeout = 300
+
+[backends.local_qwen]
+family = "qwen"
+base_url = "http://127.0.0.1:11434/v1"
+model = "qwen2.5:14b"
+allow_empty_key = true
+loopback_only = true
+extract_only = true
+allowed_stages = ["extract"]
+send_reasoning_effort = false
+timeout = 300

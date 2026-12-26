@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paper-factory-lab"
+version = "0.2.0"
+description = "Deterministic empirical paper pipeline with cell-level PDF/DOCX verification, bidirectional citation auditing, DAG caching, and cross-family LLM review gates."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "PyMuPDF>=1.24.0",
+    "python-docx>=1.1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pflab = "pflab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

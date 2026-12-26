@@ -1,0 +1,48 @@
+{
+  "study_id": "synthetic_twfe_demo",
+  "artifact_stem": "demo_paper",
+  "out_dir": "out",
+  "compute": {
+    "commands": [
+      ["{python}", "-B", "analyse.py"]
+    ],
+    "inputs": [
+      "analyse.py"
+    ],
+    "outputs": [
+      "out/results.csv"
+    ]
+  },
+  "delivery": {
+    "template": "paper.tex",
+    "build_subdir": "build",
+    "tex_engine": "xelatex",
+    "deps": [
+      "paper.tex",
+      "out/results.csv"
+    ],
+    "assets": []
+  },
+  "citations": {
+    "bib_file": "references.bib",
+    "manifest_file": "citation_manifest.json"
+  },
+  "tables": [
+    {
+      "id": "main_results",
+      "placeholder": "MAINROWS",
+      "source": "results.csv",
+      "headers": ["Specification", "N", "Coef.", "Std. Err.", "$p$-value"],
+      "columns": [
+        {"field": "N", "format": "int_comma"},
+        {"field": "b", "format": "fixed:4"},
+        {"field": "se", "format": "fixed:4"},
+        {"field": "p", "format": "pval:3"}
+      ],
+      "rows": [
+        {"key": "pooled", "label": "Pooled OLS"},
+        {"key": "twfe", "label": "Two-Way Fixed Effects"}
+      ]
+    }
+  ]
+}
