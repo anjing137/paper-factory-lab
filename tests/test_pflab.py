@@ -12,7 +12,7 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
-from pflab import agents, gates, ledger, routing, study
+from pflab import agents, gates, ledger, refs, routing, study
 import eval_suite
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -191,6 +191,43 @@ class CoreTests(unittest.TestCase):
             )
             with self.assertRaises(ValueError):
                 study.audit_citations(r"See \citep{a2020}.", bib, manifest_path=manifest)
+
+    def test_verify_refs_dual_source_gates(self):
+        def fake_fetch(url):
+            if "10.1000%2Fok" in url:
+                if "crossref.org" in url:
+                    return 200, {"message": {"title": ["Absorptive Capacity Study"], "issued": {"date-parts": [[1990]]}}}
+                return 200, {"title": "Absorptive Capacity Study", "publication_year": 1990, "is_retracted": False}
+            if "10.1000%2Fchimera" in url:
+                if "crossref.org" in url:
+                    return 200, {"message": {"title": ["Unrelated Physics Paper"], "issued": {"date-parts": [[2020]]}}}
+                return 200, {"title": "Unrelated Physics Paper", "publication_year": 2020, "is_retracted": False}
+            if "10.1000%2Fretracted" in url:
+                if "crossref.org" in url:
+                    return 200, {"message": {"title": ["Retracted Study"], "issued": {"date-parts": [[2021]]}}}
+                return 200, {"title": "Retracted Study", "publication_year": 2021, "is_retracted": True}
+            return 404, None
+
+        self.assertEqual(
+            refs.verify_entry({"key": "k1", "title": "Absorptive Capacity Study", "year": 1990, "doi": "10.1000/ok"}, fetcher=fake_fetch)["status"],
+            "verified",
+        )
+        self.assertEqual(
+            refs.verify_entry({"key": "k2", "title": "Agricultural Policy Study", "year": 2020, "doi": "10.1000/chimera"}, fetcher=fake_fetch)["status"],
+            "chimera_conflict",
+        )
+        self.assertEqual(
+            refs.verify_entry({"key": "k3", "title": "Retracted Study", "year": 2021, "doi": "10.1000/retracted"}, fetcher=fake_fetch)["status"],
+            "retracted",
+        )
+        self.assertEqual(
+            refs.verify_entry({"key": "k4", "title": "Ghost Paper", "year": 2022, "doi": "10.1000/missing"}, fetcher=fake_fetch)["status"],
+            "confirmed_missing",
+        )
+        self.assertEqual(
+            refs.verify_entry({"key": "k5", "title": "No DOI Paper", "year": 2016, "doi": ""}, fetcher=fake_fetch)["status"],
+            "manual_required",
+        )
 
     def test_offline_golden_eval_suite(self):
         res = eval_suite.run_offline()

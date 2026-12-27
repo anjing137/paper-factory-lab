@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import gates, ledger, routing, study
+from . import gates, ledger, refs, routing, study
 
 
 def _detect_cjk_font():
@@ -280,6 +280,12 @@ def cmd_ledger(args):
     print(json.dumps(ledger.summarize(path), ensure_ascii=False, indent=2))
 
 
+def cmd_verify_refs(args):
+    report = refs.verify_study_refs(args.study_dir, write_manifest=args.write)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    raise SystemExit(1 if report["critical_issues"] else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="pflab")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -317,6 +323,11 @@ def main():
     p_led = sub.add_parser("ledger", help="Print run ledger summary")
     p_led.add_argument("--path", default=None)
     p_led.set_defaults(func=cmd_ledger)
+
+    p_vr = sub.add_parser("verify-refs", help="Dual-source verify BibTeX DOIs via Crossref + OpenAlex")
+    p_vr.add_argument("study_dir")
+    p_vr.add_argument("--write", action="store_true", help="Write verified entries to citation_manifest.json")
+    p_vr.set_defaults(func=cmd_verify_refs)
 
     args = parser.parse_args()
     args.func(args)

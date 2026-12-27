@@ -66,6 +66,7 @@ pflab run examples/demo_study
 pflab init my_study --lang en   # or --lang zh
 pflab run my_study
 pflab audit my_study
+pflab verify-refs examples/demo_study --write   # Dual-source Crossref + OpenAlex DOI & retraction audit
 ```
 
 ### 5. Optional: Enable cross-family LLM dual review

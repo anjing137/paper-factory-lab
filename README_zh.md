@@ -31,6 +31,7 @@ pflab run examples/demo_study   # 第二次运行体验三层缓存命中
 pflab init my_study --lang zh
 pflab run my_study
 pflab audit my_study
+pflab verify-refs examples/demo_study --write   # Crossref + OpenAlex 双源 DOI 防幻觉与撤稿核验
 ```
 
 ### 配置多模型独立双审（可选）
